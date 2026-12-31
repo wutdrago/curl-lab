@@ -7,7 +7,7 @@ import { HAIRS, LIGHT, Strands } from './strands.ts';
 import { FaceHair } from './face-hair.ts';
 import { EVIDENCE } from './evidence.ts';
 import { ROOMS, RoomLight, toHex, toLinear, type RGB, type Room } from './light.ts';
-import { COWLICKS, PARTS, REGIONS, ZONES, zoneAt, type Cowlick, type Part, type Zone, type Zones } from './parting.ts';
+import { COWLICKS, PARTS, REGIONS, ZONES, partFor, zoneAt, type Cowlick, type Part, type Zone, type Zones } from './parting.ts';
 import { CUTS, GROWTH, describe } from './cuts.ts';
 import { CURL_TYPES, DRY_METHODS, IRON_SPEED, MARKS, NIGHTS, STYLES, fluff, grams, isBound, isPuff, lengthToShow, mist, sleep, type Mark, type Night, applyCream, applyGel, buildProfile, dryStep, dryingMinutes, freshHair, gelLifeHours, heatStep, ironPass, isDry, matchRest, mean, passDuration, scrunch, waterContent, takeDown, towel, wash, type DryKey, type Look, type Profile, type Size, type Style } from './hair-model.ts';
 
@@ -121,6 +121,7 @@ function styleNote() {
   if (st.extend && num('added')) out.push(`The added hair weighs roughly ${Math.round(grams(90000, num('added'), num('thick')) / 10) * 10} g (estimate), all carried by your roots.`);
   if (worn === 'braids' || worn === 'cornrows') out.push('Dermatologists advise wearing braids no longer than 6 to 8 weeks and keeping them loose at the hairline.');
   if (st.heavy) out.push('If your scalp hurts, it is too tight.'); if (worn === 'locs') out.push('Shown as mature locs. They are not meant to be taken out, so switching back is only for comparing.');
+  if (isBound(worn) && $('part').value === 'out') out.push('“Picked out” only works on loose hair, so this style falls from a middle part.');
   $('style-note').textContent = out.join(' ');
 }
 const span = (m: number) => m <= 0.5 ? 'already there' : m < 24 ? `${Math.round(m)} months` : `${(m / 12).toFixed(m < 60 ? 1 : 0)} years`;
@@ -171,7 +172,7 @@ function colours() { const c = new THREE.Color($('hair').value); strands.mesh.ma
 /** Hair is laid out pointing away from the head, so let it fall before it is seen. Stops early on slow devices, where the rest plays out on screen. */
 function settle() { locks.reset(); const t = performance.now(); for (let i = 0; i < 90 && performance.now() - t < 400; i++) locks.step(1 / 60); }
 function restyle() {
-  const part = $<HTMLSelectElement>('part').value as Part;
+  const part = partFor($<HTMLSelectElement>('part').value as Part, isBound(worn));
   const count = STYLES[worn].count[size()];
   const edge = { nape: num('nape') / 100, burns: num('burns') / 100 };
   const full = { edges: num('edges') / 100, crown: num('crown') / 100 };

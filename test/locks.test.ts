@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Locks } from '../src/locks.ts';
+import { partFor, type Part } from '../src/parting.ts';
 import { CURL_TYPES, NODES, buildProfile, freshHair } from '../src/hair-model.ts';
 
 // A plain sphere stands in for the head, with roots spread over its upper half.
@@ -104,4 +105,11 @@ test('hair casts shade below itself, not into empty space', () => { const l = se
 test('sleeping on an afro flattens it', () => {
   const height = (flat: number) => { const s = freshHair(); s.flat = flat; const l = fresh(); l.refreshRoots('out'); l.setProfiles(four(look(8, 28, s)), 28); l.reset(); for (let i = 0; i < 250; i++) l.step(1 / 60); let t = 0, n = 0; for (let g = 0; g < l.count; g++) if (!l.off[g] && l.root(g)[1] > 5) { t += Math.hypot(...[0, 1, 2].map((k) => l.pos[(g * NODES + NODES - 1) * 3 + k])); n++; } return t / n; };
   assert.ok(height(0.9) < height(0) - 0.8, `${height(0.9).toFixed(1)} vs ${height(0).toFixed(1)}`);
+});
+test('short braids, twists and locs hang close to the head even when the afro they replace was picked out', () => {
+  assert.equal(partFor('out', true), 'middle'); assert.equal(partFor('out', false), 'out'); assert.equal(partFor('left', true), 'left');
+  for (const style of ['braids', 'twists', 'locs'] as const) {
+    const tipsOut = (part: Part) => { const l = fresh(); l.refreshRoots(part, 'none', { sections: 14 }); l.setProfiles(four(buildProfile({ type: CURL_TYPES[8], lengthCm: 14, rh: 45, hoursOut: 0, clump: 0.45, diameterUm: 62, style, size: 'm' }, freshHair())), 14); l.reset(); for (let i = 0; i < 300; i++) l.step(1 / 60); let t = 0, n = 0; for (let g = 0; g < l.live; g++) if (!l.off[g]) { const o = (g * NODES + NODES - 1) * 3; t += Math.hypot(l.pos[o], l.pos[o + 2]); n++; } return t / n; };
+    const usual = tipsOut('middle'), out = tipsOut('out'); assert.ok(out - usual < 1, `${style}: tips stand ${(out - usual).toFixed(1)} cm further out`);
+  }
 });

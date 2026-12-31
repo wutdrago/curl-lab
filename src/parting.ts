@@ -16,6 +16,8 @@ export const sideOf = (part: Part, x: number, z: number) => (part === 'none' || 
 type V = [number, number, number];
 const norm = (v: V): V => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 /** Direction hair leaves the scalp, plus how strongly a cowlick springs it up (0-1). Angles are ESTIMATED by eye. */
+/** The part a style can really have. A pick lifts loose hair, but not braids, twists, locs or knots, so those fall from a middle part. */
+export const partFor = (part: Part, bound: boolean): Part => (bound && part === 'out' ? 'middle' : part);
 export function growth(part: Part, cowlick: Cowlick, p: V, n: V): { dir: V; spring: number } {
   if (part === 'out') return { dir: norm([n[0], n[1] + 0.12, n[2]]), spring: 0.8 }; // lifted straight off the scalp with a pick
   const side = sideOf(part, p[0], p[2]), top = ss(2, 8, p[1]), front = Math.max(0, p[2] / 9);

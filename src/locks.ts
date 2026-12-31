@@ -51,7 +51,7 @@ export class Locks {
       const { p, n } = this.head.place(r), { dir, spring } = growth(part, cowlick, [p.x, p.y, p.z], [n.x, n.y, n.z]);
       const loose = 0.4 * (1 - 0.7 * spring), d = dir.map((v, k) => v + j[g * 3 + k] * loose), l = Math.hypot(d[0], d[1], d[2]);
       this.rootPos.set([p.x, p.y, p.z], g * 3); this.rootDir.set(d.map((v) => v / l), g * 3);
-      this.side[g] = part === 'none' || part === 'out' ? Math.sign(p.x) || 1 : sideOf(part, p.x, p.z); this.spring[g] = spring;
+      this.side[g] = part === 'none' || part === 'out' ? Math.sign(p.x) || 1 : sideOf(part, p.x, p.z); this.spring[g] = this.bound ? 0 : spring; // ropes are too heavy to spring up at the root
       this.off[g] = inside(p.x, p.y, p.z, edge) < -0.01 ? 1 : 0;
       this.region[g] = regionOf(p.x + j[g * 3] * 2.5, p.y + j[g * 3 + 1] * 2.5, p.z + j[g * 3 + 2] * 2.5); // borders blend lock by lock
     });
