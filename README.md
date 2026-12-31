@@ -2,6 +2,9 @@
 
 **See your curls cut, styled, washed or grown out, before you do any of it.**
 
+### [Open Curl Lab in your browser](https://wutdrago.github.io/curl-lab/)
+Free, with nothing to install and no account.
+
 ![Five heads made in Curl Lab: a rounded afro, box braids, a wash and go, shoulder locs and a high puff](docs/banner.webp)
 
 ## Mission
@@ -20,7 +23,7 @@ Curl Lab is a free 3D hair simulator that runs in your browser. You choose a cur
 
 ![A tapered 4B cut at 0, 6, 12, 18 and 24 months of growth](docs/growth.webp)
 
-## Start it
+## Run it on your own computer
 You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```powershell
@@ -68,7 +71,7 @@ The bar under the head has every tool. Click a side, edge or corner of the cube 
 Results are a guide, not medical advice. **No flat-iron temperature is shown to be safe.**
 
 ## For developers
-`npm test` runs the checks, `npm run build` makes a version to host, and `npm run head` rebuilds the head model. `src/hair-model.ts` holds the hair science, `src/locks.ts` the physics, `src/strands.ts` the drawing and `src/view.ts` the camera. If hair changes how it looks, remake the small pictures with `node scripts/pictures.mjs`.
+Every change to `main` is tested and then published to the site. `npm test` runs the checks, `npm run build` makes a version to host, and `npm run head` rebuilds the head model. `src/hair-model.ts` holds the hair science, `src/locks.ts` the physics, `src/strands.ts` the drawing and `src/view.ts` the camera. If hair changes how it looks, remake the small pictures with `node scripts/pictures.mjs`.
 
 ## Credits and licence
 Made by [wutdrago](https://github.com/wutdrago). [CREDITS.md](CREDITS.md) lists every paper and project behind it.
