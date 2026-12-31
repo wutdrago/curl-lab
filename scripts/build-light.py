@@ -4,7 +4,7 @@
     python scripts/build-light.py path/to/ISSA_17_Jan_2025_Yan_Lu.xlsx
 
 The spreadsheet is the International Skin Spectra Archive (Lu et al. 2025), https://doi.org/10.6084/m9.figshare.28228571.v4
-Its download page lists no licence, so it is NOT included in this project. Only the averaged results are.
+Its download page lists no licence, so it is NOT included in this project. The averaged results are, with the authors' permission.
 """
 import json, sys, warnings
 import numpy as np, pandas as pd, colour
