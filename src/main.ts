@@ -151,6 +151,8 @@ function living(hex: string): THREE.Color {
 function colours() { const c = new THREE.Color($('hair').value); strands.mesh.material.uniforms.uColor.value.copy(c); head.setHairTone(c); brows.setTone(c); head.skin.color.copy(living($('skin').value));
   const u = strands.mesh.material.uniforms, l = LIGHTS[$<HTMLSelectElement>('light').value] ?? LIGHTS.studio; u.uColor2.value.set($('hair2').value); u.uPattern.value = num('pattern'); u.uGrey.value = num('grey') / 100; u.uLight.value.set(l.hair);
   (scene.background as THREE.Color).set(l.back); key.color.set(l.key); key.intensity = l.power; sky.color.set(l.sky); sky.intensity = l.fill; $('hair2-row').hidden = num('pattern') === 0; save(); }
+/** Hair is laid out pointing away from the head, so let it fall before it is seen. Stops early on slow devices, where the rest plays out on screen. */
+function settle() { locks.reset(); const t = performance.now(); for (let i = 0; i < 90 && performance.now() - t < 400; i++) locks.step(1 / 60); }
 function restyle() {
   const part = $<HTMLSelectElement>('part').value as Part;
   const count = STYLES[worn].count[size()];
@@ -159,13 +161,13 @@ function restyle() {
   head.setPart(isPuff(worn) ? 'none' : part, isBound(worn)); head.setEdge(edge, full); locks.refreshRoots(part, $<HTMLSelectElement>('cowlick').value as Cowlick, worn === 'cornrows' ? { rows: count } : worn === 'knots' ? { sections: count, knots: true } : worn === 'puff' ? { gather: [0, 0.9, -0.44] } : worn === 'low' ? { gather: [0, -0.12, -1] } : { sections: count }, edge);
   band.visible = !!locks.band; if (locks.band) { band.position.set(locks.band.x, locks.band.y, locks.band.z); band.lookAt(0, 0, 0); }
   near = Array.from({ length: locks.count }, (_, g) => zoneAt(...locks.root(g)));
-  refresh(); if (worn !== 'loose') locks.reset(); strands.refreshRoots(isPuff(worn) ? 'none' : part, edge, full);
+  refresh(); if (worn !== 'loose') settle(); strands.refreshRoots(isPuff(worn) ? 'none' : part, edge, full);
 }
 function wear(next: Style) {
   if (next === worn) return;
   if (worn !== 'loose') { takeDown(state, worn); log(`Take down ${STYLES[worn].name.toLowerCase()}${isDry(state) ? '' : ' while wet'}`); }
   if (next !== 'loose') { state.out = 0; log(STYLES[next].name); }
-  worn = next; $<HTMLSelectElement>('style').value = next; $('hours').value = '0'; restyle(); if (next === 'loose') locks.reset();
+  worn = next; $<HTMLSelectElement>('style').value = next; $('hours').value = '0'; restyle(); if (next === 'loose') settle();
 }
 function reshape() { head.setShape($<HTMLSelectElement>('shape').value, num('amount') / 100); brows.rebuild(head, seeded(3)); restyle(); }
 
@@ -243,7 +245,7 @@ const FIELDS = ['length', 'months', 'part', 'cut', 'nape', 'burns'] as const, un
 const snapshot = (): Saved => ({ zones: { ...zones }, trims: trims.slice(), ...Object.fromEntries(FIELDS.map((f) => [f, $(f).value])) as Record<typeof FIELDS[number], string> });
 const remember = () => { undo.push(snapshot()); if (undo.length > 40) undo.shift(); showUndo(); };
 const showUndo = () => { for (const id of ['undo', 'undo-here']) $<HTMLButtonElement>(id).disabled = !undo.length; };
-function restore(s: Saved) { zones = { ...s.zones }; trims = s.trims.slice(); for (const f of FIELDS) $(f).value = s[f]; showZones(); restyle(); }
+function restore(s: Saved) { putScissorsDown(); zones = { ...s.zones }; trims = s.trims.slice(); for (const f of FIELDS) $(f).value = s[f]; showZones(); restyle(); }
 const showZones = () => { for (const k of ZONE_KEYS) $(`z-${k}`).value = String(Math.round(zones[k] * 100)); };
 for (const k of ZONE_KEYS) {
   const label = document.createElement('label'); label.innerHTML = `${ZONES[k]} <output id="o-z-${k}"></output><input id="z-${k}" type="range" min="1" max="100">`; $('zones').append(label);
@@ -255,7 +257,7 @@ for (const [v, g] of Object.entries(GROWTH)) $('rate').append(new Option(g.name,
 showZones();
 let before = snapshot(); $('cut').onpointerdown = () => { before = snapshot(); };
 $('cut').onchange = () => {
-  undo.push({ ...before }); showUndo(); const c = CUTS[$('cut').value];
+  putScissorsDown(); undo.push({ ...before }); showUndo(); const c = CUTS[$('cut').value];
   zones = { ...c.zones }; trims.fill(1); $('length').value = String(c.length); $('months').value = String(c.months ?? 0); showZones(); locks.letFall();
   const coily = 'ABC'.indexOf(type.name[1]) + +type.name[0] * 3 >= 11, part = $('part'); // 3C and tighter stands up when picked out
   if (c.afro && coily) part.value = 'out'; else if (part.value === 'out') part.value = 'middle'; restyle();
@@ -271,9 +273,11 @@ const BALL = { x: 0, y: 2.5, z: -1 }, ballRing = new THREE.LineLoop(new THREE.Bu
 ballRing.position.set(BALL.x, BALL.y, BALL.z); ballRing.visible = false; scene.add(ballRing); let ballUntil = 0;
 const showBall = (s = 4) => { ballRing.scale.setScalar(num('ball')); ballRing.visible = true; ballUntil = performance.now() + s * 1000; };
 $('ball').oninput = () => { showBall(); refresh(); };
+let trimming = 0; /** Stop a round trim that is still going, so it cannot cut hair chosen since. */
+const putScissorsDown = () => { trimming++; ballRing.visible = false; $<HTMLButtonElement>('round').disabled = !!job; };
 async function trimToBall() { // a few light passes, since every cut lets curls spring up and shift
-  $<HTMLButtonElement>('round').disabled = true; showBall(8);
-  for (let n = 0; n < 5; n++) { await pause(1.1); const cuts = locks.cutsToBall(BALL, num('ball')); if (!cuts.size) break; for (const [g, cm] of cuts) setLength(g, Math.max(0.3, cm)); refresh(); }
+  const mine = ++trimming; $<HTMLButtonElement>('round').disabled = true; showBall(8);
+  for (let n = 0; n < 5; n++) { await pause(1.1); if (mine !== trimming) return; const cuts = locks.cutsToBall(BALL, num('ball')); if (!cuts.size) break; for (const [g, cm] of cuts) setLength(g, Math.max(0.3, cm)); refresh(); }
   $<HTMLButtonElement>('round').disabled = false;
 }
 $('round').onclick = () => { remember(); void trimToBall(); };
@@ -311,7 +315,7 @@ $('tabs').onkeydown = (e) => { const all = [...$('tabs').children] as HTMLButton
 const picks: (() => void)[] = []; function sync() { for (const f of picks) f(); }
 for (const box of document.querySelectorAll<HTMLElement>('[data-pick]')) {
   const s = box.querySelector('select')!, group = document.createElement('div'), kind = box.dataset.pics, title = box.getAttribute('aria-label') ?? box.querySelector('span')!.textContent!; let key = ''; s.hidden = true; group.className = 'picks'; group.role = 'group'; group.setAttribute('aria-label', title);
-  const all = [...s.options].map((o) => { const b = document.createElement('button'), t = document.createElement('span'); t.textContent = o.text; if (kind) { const img = new Image(); img.alt = ''; img.loading = 'lazy'; b.append(img); } b.append(t); b.onclick = () => { s.dispatchEvent(new Event('pointerdown')); s.value = o.value; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); sync(); }; group.append(b); return { b, v: o.value }; });
+  const all = [...s.options].map((o) => { const b = document.createElement('button'), t = document.createElement('span'); t.textContent = o.text; if (kind) { const img = new Image(); img.alt = ''; b.append(img); } b.append(t); b.onclick = () => { s.dispatchEvent(new Event('pointerdown')); s.value = o.value; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); sync(); }; group.append(b); return { b, v: o.value }; });
   box.append(group); picks.push(() => { // pictures show hair closest to your own: wavy, curly or coily
     const now = [s.value, s.disabled, kind && type.name[0]].join(); if (now === key) return; key = now;
     for (const { b, v } of all) { b.setAttribute('aria-pressed', String(v === s.value)); b.disabled = s.disabled; if (kind) b.querySelector('img')!.src = `pics/${kind}-${type.name[0]}-${v}.webp`; }
@@ -325,10 +329,10 @@ for (const [box, id, list] of [['skins', 'skin', SKINS.map((c, i) => [c, `Monk s
 // ---- Welcome and ready-made looks ----
 const welcome = $<HTMLDialogElement>('welcome');
 function start(name: keyof typeof LOOKS) {
-  const l = LOOKS[name], c = CUTS[l.cut]; if (!firstVisit) try { localStorage.setItem(LAST_KEY, pack()); } catch { /* storage blocked */ } firstVisit = false; remember(); state = freshHair(); clock = 0; planKey = ''; $('log').replaceChildren(); $('total').textContent = '';
+  const l = LOOKS[name], c = CUTS[l.cut]; putScissorsDown(); if (!firstVisit) try { localStorage.setItem(LAST_KEY, pack()); } catch { /* storage blocked */ } firstVisit = false; remember(); state = freshHair(); clock = 0; planKey = ''; $('log').replaceChildren(); $('total').textContent = '';
   type = CURL_TYPES.find((t) => t.name === l.type)!; mix = REGIONS.map(() => null); $('regions').querySelectorAll('select').forEach((e) => { e.value = ''; }); zones = { ...c.zones }; trims.fill(1); worn = l.style;
   const set = { style: l.style, cut: l.cut, part: l.part, size: l.size ?? 'm', length: l.length ?? c.length, months: c.months ?? 0, added: l.added ?? 0, skin: SKINS[l.skin - 1], hair: HAIRS_NAMED[l.hair][0], mine: '', hours: 0, pattern: 0, grey: 0, density: 100, clump: 60, thick: 64, nape: 50, burns: 40, edges: 100, crown: 100, cowlick: 'none' };
-  for (const [id, v] of Object.entries(set)) $(id).value = String(v); showZones(); showType(); colours(); locks.letFall(); restyle(); locks.reset(); before = snapshot();
+  for (const [id, v] of Object.entries(set)) $(id).value = String(v); showZones(); showType(); colours(); locks.letFall(); restyle(); if (worn === 'loose') settle(); before = snapshot();
   if (c.ball && type.name >= '3C') { $('ball').value = String(c.ball); void trimToBall(); }
 }
 for (const [k, l] of Object.entries(LOOKS)) { const b = document.createElement('button'), img = new Image(), t = document.createElement('span'); img.src = `pics/look-${k}.webp`; img.alt = ''; t.textContent = l.name; b.append(img, t); b.onclick = () => { start(k); welcome.close(); view.goHome(); say(`${l.name}. Change anything you like.`, undefined, 4); }; $('looks').append(b); }
@@ -339,8 +343,8 @@ $('browse').onclick = () => {
   try { $('back').hidden = !localStorage.getItem(LAST_KEY); } catch { /* storage blocked */ } welcome.showModal();
 };
 $('back').onclick = () => { // swap, so pressing it again undoes it
-  try { const last = localStorage.getItem(LAST_KEY); localStorage.setItem(LAST_KEY, pack()); state = freshHair(); worn = 'loose'; $('style').value = 'loose'; remind(last); } catch { /* storage blocked */ }
-  colours(); reshape(); locks.letFall(); locks.reset(); welcome.close(); say('Your last hair is back');
+  try { const last = localStorage.getItem(LAST_KEY); localStorage.setItem(LAST_KEY, pack()); state = freshHair(); putScissorsDown(); worn = 'loose'; $('style').value = 'loose'; remind(last); } catch { /* storage blocked */ }
+  colours(); reshape(); locks.letFall(); settle(); welcome.close(); say('Your last hair is back');
 }; $('skip').onclick = () => welcome.close(); $('own').onclick = () => { welcome.close(); openTab('Hair'); $('panels').scrollTop = 0; };
 welcome.onclick = (e) => { if (e.target === welcome) welcome.close(); };
 
