@@ -80,6 +80,7 @@ test('a hand moves hair, which falls back unless it is set in place', () => {
   const [far, back] = drag(false); assert.ok(far > 4, `moved ${far.toFixed(1)}`); assert.ok(back < far * 0.7, `fell back to ${back.toFixed(1)}`);
   const kept = drag(true); assert.ok(kept[1] > kept[0] * 0.5, `kept ${kept[1].toFixed(1)} of ${kept[0].toFixed(1)}`); assert.ok(l.anyPosed); l.letFall(); assert.ok(!l.anyPosed);
 });
+test('steps are counted even when hair is asleep, so waiting for them always ends', () => { const l = settle(false, 400), n = l.steps; for (let i = 0; i < 5; i++) l.step(1 / 60); assert.equal(l.steps, n + 5); });
 test('trimming to a ball leaves nothing outside it', () => {
   const l = fresh(), p = four(look(6, 40)), cm = new Float32Array(l.count).fill(40), c = { x: 0, y: 0, z: 0 }; l.setProfiles(p, 40, cm); l.reset();
   for (let n = 0; n < 4; n++) { for (let i = 0; i < 120; i++) l.step(1 / 60); for (const [g, v] of l.cutsToBall(c, 15)) cm[g] = v; l.setProfiles(p, 40, cm); }

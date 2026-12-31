@@ -181,7 +181,10 @@ export class Locks {
   }
   private holdAt(g: number, n: number) { return this.pins[g] && !this.band ? 0 : this.band ? Math.max(this.support[n], this.springy[n]) : this.posed[g] ? 0.9 : Math.max(this.support[n], this.spring[g] * this.springy[n]); }
 
+  /** Steps taken since the start. Anything that waits for hair to move should count these, not seconds, because slow devices take fewer. */
+  steps = 0;
   step(dt: number) {
+    this.steps++;
     if (this.asleep) return;
     this.still++; this.time += dt;
     const { pos, prev, rest, seg, stiff } = this, dt2 = dt * dt; let twist = 0;

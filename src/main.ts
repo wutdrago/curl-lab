@@ -294,9 +294,14 @@ const showBall = (s = 4) => { ballRing.scale.setScalar(num('ball')); ballRing.vi
 $('ball').oninput = () => { showBall(); refresh(); };
 let trimming = 0; /** Stop a round trim that is still going, so it cannot cut hair chosen since. */
 const putScissorsDown = () => { trimming++; ballRing.visible = false; $<HTMLButtonElement>('round').disabled = !!job; };
+/** Wait until hair has moved this many steps. Runs at normal speed, and does extra steps itself on devices that cannot keep up. */
+async function hairMoves(steps: number, still: () => boolean) {
+  const from = locks.steps, start = performance.now();
+  while (locks.steps - from < steps && still()) { await pause(0.016); const t = performance.now(), due = Math.min(steps, ((t - start) / 1000) * 60 - 8); while (locks.steps - from < due && performance.now() - t < 40) locks.step(1 / 60); }
+}
 async function trimToBall() { // a few light passes, since every cut lets curls spring up and shift
   const mine = ++trimming; $<HTMLButtonElement>('round').disabled = true; showBall(8);
-  for (let n = 0; n < 5; n++) { await pause(1.1); if (mine !== trimming) return; const cuts = locks.cutsToBall(BALL, num('ball')); if (!cuts.size) break; for (const [g, cm] of cuts) setLength(g, Math.max(0.3, cm)); refresh(); }
+  for (let n = 0; n < 5; n++) { await hairMoves(66, () => mine === trimming); if (mine !== trimming) return; showBall(3); const cuts = locks.cutsToBall(BALL, num('ball')); if (!cuts.size) break; for (const [g, cm] of cuts) setLength(g, Math.max(0.3, cm)); refresh(); }
   $<HTMLButtonElement>('round').disabled = false;
 }
 $('round').onclick = () => { remember(); void trimToBall(); };
