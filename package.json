@@ -1,0 +1,21 @@
+{
+  "name": "curl-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5188 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test test/*.test.ts",
+    "head": "node scripts/build-head.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "5.9",
+    "vite": "^8.4.6"
+  }
+}

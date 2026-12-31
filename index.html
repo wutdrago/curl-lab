@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curl Lab</title><meta name="description" content="See how curly and coily hair behaves: length, shrinkage, humidity, heat, cuts and styles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237a2a5f'/%3E%3Cpath d='M9 6c9 0 9 6 3 6s-6 6 3 6 9 6 3 6-6 3-3 3' fill='none' stroke='%23ffc94d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L21 9M21 3.5V9h-5.5"/></symbol>
+  <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 3c5 0 5 4.5 2 4.5s-4 4.5 1 4.5 5 4.5 2 4.5-3 4.5 1 4.5M15 12h6M18 9l3 3-3 3"/></symbol>
+  <symbol id="i-trim" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-grow" viewBox="0 0 24 24"><path d="M5 3h14M12 7v13M7.5 15.5 12 20l4.5-4.5"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3.5 21 11M5.5 9.5V20h13V9.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a6 6 0 0 1 0 12h-4"/></symbol>
+  <symbol id="i-hair" viewBox="0 0 24 24"><path d="M7 3c6 0 6 4.5 2 4.5s-4 4.5 2 4.5 6 4.5 2 4.5-4 4.5 2 4.5"/></symbol>
+  <symbol id="i-style" viewBox="0 0 24 24"><path d="M3.5 5h17v5h-17zM5.5 10v9M9.8 10v9M14.2 10v9M18.5 10v9"/></symbol>
+  <symbol id="i-routine" viewBox="0 0 24 24"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5C18.5 10 13 7 12 3c-1 4-6.5 7-6.5 11.5A6.5 6.5 0 0 0 12 21z"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><path d="M7 21h10M12 21V10M12 14c0-4 3-6 8-6 0 4-3 6-8 6zM12 10C12 7 9 4.5 4 4.5 4 8 7 10 12 10z"/></symbol>
+</defs></svg>
+<main id="stage"><canvas id="view" tabindex="0" aria-label="3D head with simulated hair. Drag or use the arrow keys to turn it, scroll or press plus and minus to zoom."></canvas>
+  <div id="pivot" hidden></div>
+  <section id="readout" aria-label="Your result">
+    <p id="r-say">Looks <strong id="r-vis"></strong> long</p>
+    <div id="r-bar" aria-hidden="true"><i></i></div>
+    <p id="r-sub"><span><span id="r-true"></span> stretched</span><span><span id="r-shr"></span> shrunk <em>est.</em></span></p>
+    <details><summary>More about this hair</summary><dl>
+      <dt title="Share of the hair's dry weight">Water in hair</dt><dd id="r-wat"></dd><dt>Gel left <em>est.</em></dt><dd id="r-gel"></dd>
+      <dt>Stretch left <em>est.</em></dt><dd id="r-set"></dd><dt>Permanent curl loss <em>est.</em></dt><dd id="r-los"></dd></dl>
+      <p id="loss-why" hidden>The two studies we found of heat on curly hair disagree, so this is a range. No plate temperature here is proven safe.</p></details>
+  </section>
+  <div id="corner"><button id="home" class="round" title="Back to the starting view" aria-label="Back to the starting view"><svg><use href="#i-home"/></svg></button><div id="cube" role="group" aria-label="Choose a view"></div></div>
+  <figure id="ref" hidden><img alt="Your reference photo"><button id="unref">Remove photo</button></figure>
+  <div id="ring" hidden></div>
+  <div id="foot">
+    <section id="strip" hidden aria-label="Growth timeline"><div></div><button id="unstrip">Close timeline</button></section>
+    <div id="legend" hidden><span id="leg0"></span><i></i><span id="leg1"></span></div>
+    <div id="now" role="status" hidden><span></span><i><b></b></i></div>
+    <div id="tool-options" hidden><p id="tool-help"></p><div id="hair-options"><label id="reach-row">Reach <input id="reach" type="range" min="0.8" max="5" step="0.1" value="2.2"></label><label id="mirror-row"><input id="mirror" type="checkbox" checked> Both sides</label><label id="keep-row"><input id="keep" type="checkbox"> Stays where I put it</label><button id="fall">Let it fall</button><button id="undo-here" disabled><svg><use href="#i-undo"/></svg>Undo</button></div></div>
+    <div id="dock">
+      <div role="group" aria-label="Move the view"><button data-t="turn" aria-pressed="true" title="Drag to turn the head"><svg><use href="#i-turn"/></svg>Turn</button><button data-t="pan" aria-pressed="false" title="Drag to slide the view anywhere"><svg><use href="#i-pan"/></svg>Pan</button><button data-t="zoom" aria-pressed="false" title="Drag up to zoom in, down to zoom out"><svg><use href="#i-zoom"/></svg>Zoom</button><button id="fit" title="Fit all of the hair in the picture"><svg><use href="#i-fit"/></svg>Fit</button></div>
+      <button id="centre" role="switch" aria-checked="true" title="On: the head stays in the middle. Off: move the view anywhere, and turn around the spot you grab."><i></i><span><span class="wide">Keep </span>centred</span></button>
+      <div role="group" aria-label="Work on the hair"><button data-t="move" aria-pressed="false" title="Pull hair around with the mouse"><svg><use href="#i-move"/></svg>Move hair</button><button data-t="trim" aria-pressed="false" title="Brush over hair to cut it"><svg><use href="#i-trim"/></svg>Trim</button><button data-t="grow" aria-pressed="false" title="Hold over hair to make it longer"><svg><use href="#i-grow"/></svg>Lengthen</button></div>
+    </div>
+  </div>
+  <p id="status">Getting your head of hair ready…</p>
+</main>
+<aside>
+  <header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 6c9 0 9 6 3 6s-6 6 3 6 9 6 3 6-6 3-3 3"/></svg>Curl Lab</h1><button id="browse">Start from a look</button><div id="tabs" role="tablist" aria-label="Sections"></div></header>
+  <div id="panels">
+  <section data-tab="Hair" data-icon="hair">
+    <button class="phone" data-press="browse">Start from a look</button>
+    <h2>Which looks most like your curls?</h2>
+    <div id="types" role="group" aria-label="Curl type"></div>
+    <p class="hint">Not sure? Pick the closest one. You can mix patterns further down.</p>
+    <label>Length when pulled straight <output id="o-length"></output><input id="length" type="range" min="0.5" max="80" step="0.5" value="28"></label>
+    <div class="field"><span>Skin tone</span><label class="own">Custom <input id="skin" type="color" value="#8a5a3e"></label><div id="skins" class="swatches" role="group" aria-label="Skin tone"></div></div>
+    <div class="field"><span>Hair colour</span><label class="own">Custom <input id="hair" type="color" value="#2b1a13"></label><div id="hairs" class="swatches" role="group" aria-label="Hair colour"></div></div>
+    <div class="field" data-pick="thick"><span>Each strand is</span><select id="thick"><option value="50">Fine</option><option value="64" selected>Medium</option><option value="80">Coarse</option></select></div>
+    <label>Density <output id="o-density"></output><input id="density" type="range" min="30" max="100" value="100"></label>
+    <label>Curl clumping <output id="o-clump"></output><input id="clump" type="range" min="0" max="100" value="60"><span class="ends"><span>Separate strands</span><span>Joined ringlets</span></span></label>
+    <details><summary>Hairline, thinning and cowlicks</summary><div class="inside">
+      <label>Neck hairline <output id="o-nape"></output><input id="nape" type="range" min="0" max="100" value="50"></label>
+      <label>Sideburns <output id="o-burns"></output><input id="burns" type="range" min="0" max="100" value="40"></label>
+      <label>Fullness at the edges <output id="o-edges"></output><input id="edges" type="range" min="0" max="100" value="100"></label>
+      <label>Fullness at the crown <output id="o-crown"></output><input id="crown" type="range" min="0" max="100" value="100"></label>
+      <label>Cowlick <select id="cowlick"></select></label></div></details>
+    <details id="mix"><summary>My curls differ from place to place</summary><div id="regions" class="inside"></div></details>
+    <details id="match"><summary>Match my own hair</summary><div class="inside">
+      <p>Measure one dry, product-free curl. Pull it straight and set that as the length above. Then let go and enter how long it looks.</p>
+      <label>Length when released, cm <input id="mine" type="number" min="1" max="80" step="0.5" placeholder="optional"></label>
+      <label>Compare with a photo <input id="photo" type="file" accept="image/*"></label><p>The photo stays on this device.</p></div></details>
+  </section>
+  <section data-tab="Cut" data-icon="trim">
+    <h2>Pick a cut</h2>
+    <div class="field cards" data-pick="cut" data-pics="cut" aria-label="Cut"><select id="cut"></select></div>
+    <p id="shape-name" class="callout">Shape right now: <strong></strong> <em>est.</em><span></span></p>
+    <h2>Fine-tune each area</h2>
+    <div id="zones"></div>
+    <div class="row"><button id="undo" disabled>Undo cut</button><button id="save">Save to compare</button></div>
+    <div id="saved"></div>
+    <details><summary>Cut it into a ball</summary><div class="inside">
+      <label>Round guide <output id="o-ball"></output><input id="ball" type="range" min="10" max="24" step="0.2" value="12.4"></label><button id="round">Trim to the guide</button></div></details>
+  </section>
+  <section data-tab="Style" data-icon="style">
+    <h2>How are you wearing it?</h2>
+    <div class="field cards" data-pick="style" data-pics="style" aria-label="Style"><select id="style"></select></div>
+    <div class="field" id="size-row" data-pick="size"><span>Section size</span><select id="size"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></div>
+    <label id="added-row">Extensions, added length <output id="o-added"></output><input id="added" type="range" min="0" max="60" value="0"></label>
+    <p id="style-note" class="callout"></p>
+    <label>Part <select id="part"></select></label>
+    <h2>Add some colour</h2>
+    <div class="field" data-pick="pattern"><span>Second colour</span><select id="pattern"><option value="0">None</option><option value="1">Ends</option><option value="2">Highlights</option><option value="3">Under layer</option></select></div>
+    <label id="hair2-row">Shade <input id="hair2" type="color" value="#a5622a"></label>
+    <label>Grey <output id="o-grey"></output><input id="grey" type="range" min="0" max="100" value="0"></label>
+    <h2>Set the scene</h2>
+    <label>Light <select id="light"></select></label>
+    <label>Wind <output id="o-wind"></output><input id="wind" type="range" min="0" max="100" value="0"></label>
+    <div class="row"><button id="shake">Shake head</button><button id="picture">Save picture</button></div>
+    <details><summary>Head shape</summary><div class="inside"><label>Shape <select id="shape"></select></label>
+      <label>Strength <output id="o-amount"></output><input id="amount" type="range" min="0" max="100" value="100"></label></div></details>
+  </section>
+  <section data-tab="Routine" data-icon="routine">
+    <h2>Watch a full routine</h2>
+    <div id="plays"><button id="p-go"><b>Wash and go</b>Wash, leave-in, gel, air dry, scrunch</button><button id="p-twist"><b>Twist-out</b>Wash, leave-in, twist, air dry, take down</button><button id="p-out"><b>Blowout</b>Wash, leave-in, blow-dry, flat iron</button></div>
+    <h2>Or go step by step</h2>
+    <div class="step"><h3>Wash</h3><div class="row"><button id="wash">Wash</button><button id="towel">Towel blot</button></div></div>
+    <div class="step"><h3>Product</h3><div class="row"><button id="cream">Leave-in</button><button id="gel">Gel</button><button id="scrunch">Scrunch</button></div></div>
+    <div class="step"><h3>Dry <small>estimated time</small></h3><div id="dry"></div></div>
+    <div class="step"><h3>Wear it</h3>
+      <label>Humidity <output id="o-rh"></output><input id="rh" type="range" min="10" max="100" value="45"></label>
+      <label>Hours since styling <output id="o-hours"></output><input id="hours" type="range" min="0" max="120" value="0"></label></div>
+    <div class="step"><h3>Sleep</h3><label>Sleep with <select id="night"></select></label>
+      <div class="row"><button id="sleep">Sleep 8 h</button><button id="mist">Mist</button><button id="fluff">Fluff roots</button></div></div>
+    <div class="step"><h3>Heat</h3>
+      <label>Flat iron <output id="o-iron"></output><input id="iron" type="range" min="80" max="230" value="185" step="5"></label>
+      <div class="field" data-pick="study"><span>Damage shown</span><select id="study"><option value="gentle">Lower estimate</option><option value="harsh">Higher estimate</option></select></div>
+      <div class="row"><button id="pass">Iron once</button><button id="pass50">50 passes, then wash</button></div>
+      <p id="note" class="callout" hidden></p></div>
+    <h2>Look inside the hair</h2>
+    <div id="views" class="chips" role="group" aria-label="Colour hair by"><button data-v="0" aria-pressed="true">Natural</button><button data-v="3" aria-pressed="false">Water</button><button data-v="1" aria-pressed="false">Heat</button><button data-v="2" aria-pressed="false">Damage</button></div>
+    <h2>Your routine so far</h2>
+    <ol id="log" aria-label="Routine so far"></ol><p id="total" class="hint"></p>
+    <button id="fresh">Start over with new hair</button>
+  </section>
+  <section data-tab="Grow" data-icon="time">
+    <h2>Watch it grow</h2>
+    <label>Let it grow <output id="o-months"></output><input id="months" type="range" min="0" max="48" value="0"></label>
+    <div class="row"><button id="grow-play" class="main">Play two years</button><button id="timeline">Show timeline</button></div>
+    <label>Growth <select id="rate"></select></label>
+    <label>While growing <select id="upkeep"><option value="none">Leave it alone</option><option value="taper">Keep sides and neck tapered</option></select></label>
+    <label>Trimmed every 3 months <output id="o-dust"></output><input id="dust" type="range" min="0" max="2.5" step="0.1" value="0"></label>
+    <h2>How long until…</h2>
+    <label>My hair reaches <select id="goal"></select></label>
+    <div id="goal-out"></div>
+  </section>
+  <section data-tab="Sources" id="evidence">
+    <h2>How sure is this?</h2>
+    <p>Hair research has mostly tested straight and wavy hair. Where nothing usable exists for curly and coily hair, this app uses estimates and marks them <em>est.</em> Treat results as a guide, not a promise about your hair.</p><dl></dl>
+    <p id="engine" class="hint"></p>
+  </section>
+  <button class="phone link" data-press="sources">Where do these numbers come from?</button>
+  </div>
+  <footer><button id="sources">Where do these numbers come from?</button></footer>
+</aside>
+<dialog id="welcome" aria-labelledby="hello"><button id="skip" class="round" aria-label="Close">×</button>
+  <h2 id="hello">Hey, welcome to Curl Lab</h2>
+  <p id="hello-text">See how your hair could look cut, styled, washed or grown out, before you do any of it. Pick a head to start from. You can change everything after.</p>
+  <div id="looks"></div>
+  <button id="own" class="main">Start with my own hair</button><button id="back" hidden>Bring back my last hair</button>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
