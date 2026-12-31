@@ -1,6 +1,24 @@
 # Curl Lab
 
-See how curly and coily hair behaves: length, shrinkage, cuts, growth, washing, humidity, heat, sleep and styles. Built for people whose hair most tools get wrong.
+**See your curls cut, styled, washed or grown out, before you do any of it.**
+
+![Five heads made in Curl Lab: a rounded afro, box braids, a wash and go, shoulder locs and a high puff](docs/banner.webp)
+
+## Mission
+> The goal of this simulation is to help minorities who are underrepresented have a way to smartly visualize their hair and their routine.
+
+## What it is
+Curl Lab is a free 3D hair simulator that runs in your browser. You choose a curl pattern from 2A to 4C, a length, a cut and a style, and it works out how that hair hangs, shrinks, dries, frizzes and grows. Several hundred locks move with real physics, using published hair measurements where they exist. Where they don't, the app uses estimates and marks them **est.**
+
+![The Curl Lab screen: a 3D head with curly hair, view controls below it, and pictures of eight ways to wear it on the right](docs/app.jpg)
+
+**The same 30 cm of hair on five curl patterns.** The tighter the curl, the more length it hides. The shrinkage shown is an estimate.
+
+![30 cm of hair shown as 2B, 3B, 3C, 4A and 4C, looking shorter as the curls get tighter](docs/shrinkage.webp)
+
+**A taper growing out over two years,** with each shape named along the way.
+
+![A tapered 4B cut at 0, 6, 12, 18 and 24 months of growth](docs/growth.webp)
 
 ## Start it
 You need [Node.js](https://nodejs.org) 22.18 or newer.
@@ -46,9 +64,13 @@ The bar under the head has every tool. Click a side, edge or corner of the cube 
 ## Read before trusting a number
 - [DATA-AUDIT.md](DATA-AUDIT.md): how good each study is, and mistakes that were fixed
 - [RESEARCH.md](RESEARCH.md): what people asked for
-- [THIRD_PARTY.md](THIRD_PARTY.md): code and models by others
 
 Results are a guide, not medical advice. **No flat-iron temperature is shown to be safe.**
 
 ## For developers
 `npm test` runs the checks, `npm run build` makes a version to host, and `npm run head` rebuilds the head model. `src/hair-model.ts` holds the hair science, `src/locks.ts` the physics, `src/strands.ts` the drawing and `src/view.ts` the camera. If hair changes how it looks, remake the small pictures with `node scripts/pictures.mjs`.
+
+## Credits and licence
+Made by [wutdrago](https://github.com/wutdrago). [CREDITS.md](CREDITS.md) lists every paper and project behind it.
+
+The code is under the [MIT License](LICENSE). Work by others keeps its own licence, as listed in the credits.

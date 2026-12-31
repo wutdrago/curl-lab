@@ -1,6 +1,6 @@
 // Draws thousands of hairs as camera-facing ribbons, winding coils in the vertex shader.
 // The wisp construction (loose roots merging into a coherent lock, locks that widen along
-// their length, random strand lengths) follows Curly-Cue, Wu et al. 2024. See THIRD_PARTY.md.
+// their length, random strand lengths) follows Curly-Cue, Wu et al. 2024. See CREDITS.md.
 import * as THREE from 'three';
 import type { Head, Root } from './head.ts';
 import type { Locks } from './locks.ts';
