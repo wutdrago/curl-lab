@@ -16,7 +16,8 @@ export class Head {
   private hairTone = { value: new THREE.Color() };
   private partLine = { value: new THREE.Vector3(0, 0, 1) };
   private capAmount = { value: 1 };
-  private eyeAt = { value: new THREE.Vector3() }; private lipsAt = { value: new THREE.Vector2(2.2, -6.73) };
+  private eyeAt = { value: new THREE.Vector3() }; readonly shirt = { a: { value: new THREE.Color(0.105, 0.125, 0.13) }, b: { value: new THREE.Color() }, split: { value: 0 } };
+  private lipsAt = { value: new THREE.Vector2(2.2, -6.73) };
 
   constructor(private data: HeadData) {
     this.base = new Float32Array(data.positions);
@@ -28,9 +29,9 @@ export class Head {
     this.bodyGeo.setAttribute('cap', new THREE.BufferAttribute(new Float32Array(this.pos.length / 3), 1)); this.setEdge(DEFAULT_EDGE);
     this.bodyGeo.setAttribute('shade', new THREE.BufferAttribute(new Float32Array(this.pos.length / 3), 1));
     this.skin.onBeforeCompile = (s) => {
-      s.uniforms.hairTone = this.hairTone; s.uniforms.uPart = this.partLine; s.uniforms.uCap = this.capAmount; s.uniforms.uLips = this.lipsAt;
+      s.uniforms.hairTone = this.hairTone; s.uniforms.uPart = this.partLine; s.uniforms.uCap = this.capAmount; s.uniforms.uLips = this.lipsAt; s.uniforms.uShirtA = this.shirt.a; s.uniforms.uShirtB = this.shirt.b; s.uniforms.uSplit = this.shirt.split;
       s.vertexShader = 'attribute float cap, shade; varying float vCap, vDark; varying vec3 vPos;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCap = cap; vDark = shade; vPos = position;');
-      s.fragmentShader = 'uniform vec3 hairTone, uPart; varying float vCap, vDark; varying vec3 vPos; uniform float uCap; uniform vec2 uLips; float cap, cloth, lips;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      s.fragmentShader = 'uniform vec3 hairTone, uPart; varying float vCap, vDark; varying vec3 vPos; uniform float uCap; uniform vec2 uLips; uniform vec3 uShirtA, uShirtB; uniform float uSplit; float cap, cloth, lips;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 if (vPos.y < -11. && length(vec3(vPos.x / 18.6, (vPos.y + 13.) / 15.5, vPos.z / 17.)) > 1.) discard; // a sculpted bust edge
         float bx = uPart.x * smoothstep(-10., -4., vPos.z) + (abs(fract(vPos.z / 3.2) - .5) * 4. - 1.) * uPart.y * smoothstep(-6., -4., vPos.z);
         float line = uPart.z * smoothstep(-5., -3.5, vPos.z) * step(5., vPos.y) * (1. - smoothstep(.07, .24, abs(vPos.x - bx)));
@@ -43,7 +44,7 @@ if (vPos.y < -11. && length(vec3(vPos.x / 18.6, (vPos.y + 13.) / 15.5, vPos.z / 
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.86, .56, .56) + vec3(.022, .004, .006), lips * .85);
         diffuseColor.rgb = mix(diffuseColor.rgb, hairTone * 0.35, cap * 0.94);
         float neckline = -15.6 - .05 * vPos.z * abs(vPos.z) * .25 + .02 * vPos.x * vPos.x * (1. - smoothstep(8., 12., abs(vPos.x))) + smoothstep(8., 12., abs(vPos.x)) * 4.;
-        cloth = smoothstep(.0, .12, neckline - vPos.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.105, .125, .13) * (1. - .35 * smoothstep(.5, .25, abs(neckline - vPos.y - .3))), cloth);`)
+        cloth = smoothstep(.0, .12, neckline - vPos.y); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uShirtA, uShirtB, uSplit * smoothstep(-.06, .06, vPos.x)) * (1. - .35 * smoothstep(.5, .25, abs(neckline - vPos.y - .3))), cloth);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, .42, lips), 1., max(cap, cloth));')
         .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, hairTone * .22, cap * .7) * (1. - .62 * vDark * vec3(.86, 1., 1.05));\n#include <opaque_fragment>');
     };

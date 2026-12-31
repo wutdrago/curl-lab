@@ -60,6 +60,29 @@ Taken at face value they differ enormously. The app now shows both as a range: f
 | van den Berg et al. 2024, 3D scans of hair | Full text | Careful but tiny: **three donors** | Keeps curl sizes realistic: 20 to 30 mm for medium curl, 2 mm or less for high curl. University of Cape Town, publicly funded |
 | Lab Muffin, porosity tests | Search summary | Expert blog | Reason for leaving porosity out |
 
+## Skin and light, added the same day
+| Source | Read | Strength | Findings |
+|---|---|---|---|
+| Lu et al. 2025, International Skin Spectra Archive | Full text and data | Strong for medium skin, **thin at the deepest end** | 15,256 measurements from 2,113 people, all with surface shine included. The paper lists 147 African participants, all measured in the UK; the file has 146 IDs. The authors say it lacks Africans living in Africa and people of mixed ethnicity. No record goes past 740 nm, although the columns run to 780 |
+
+**Check:** our daylight colours match the authors' own for all 15,256 records (largest difference 0.17, CIE 2000).
+
+| Tone | People close | Listed as African | Decision |
+|---|---|---|---|
+| 1 to 4 | 0, nearest is 12.4 away | 0 | Keep the colour chosen by eye |
+| 5 | 0, nearest is 7.3 away | 0 | Keep the colour chosen by eye |
+| 6 | 455 | 6 | Average of the seven closest people |
+| 7 | 193 | 43 | Same |
+| 8 | 76 | 68 | Same |
+| 9 | 69 | 63 | Same |
+| 10 | 21 | 21 | Same |
+
+Close means a colour difference of 3 or less after taking off shine. Faces were matched to the colours the app already drew, so this shows that such people exist, **not** that each tone is the best choice for its swatch. The raw Monk swatches for 9 and 10 match almost nobody; the versions warmed by eye do.
+
+**Known gap:** tones 1 to 4 draw the same colour, because the warming formula caps them.
+
+**Still estimated:** the 2.8% shine, how fully eyes adjust, room brightness, fabric colour curves, and all shine and shadow on the 3D head.
+
 **Not used:** friction figures for silk and satin (all from sellers), a "weight rule" for braids (no source), and typical shrinkage by type (hair-care sites only). Sleep effects are therefore pure estimates. A 2026 study that measured shrinkage in textured hair (Sorrells, doi 10.1111/ics.70096) could not be opened. **It is worth getting**, because shrinkage is this app's biggest remaining estimate.
 
 ## How much the remaining doubt changes the picture

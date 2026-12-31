@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",
+    "spectral.js": "^3.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { View, viewCube, type Mode, type Pose } from './view.ts';
-import { HAIRS_NAMED, LOOKS, SKINS, curlDrawing } from './looks.ts';
+import { HAIRS_NAMED, LOOKS, SHIRTS, SKINS, curlDrawing } from './looks.ts';
 import { Head } from './head.ts';
 import { Locks, type V3 } from './locks.ts';
 import { HAIRS, LIGHT, Strands } from './strands.ts';
 import { FaceHair } from './face-hair.ts';
 import { EVIDENCE } from './evidence.ts';
+import { ROOMS, RoomLight, toHex, toLinear, type RGB, type Room } from './light.ts';
 import { COWLICKS, PARTS, REGIONS, ZONES, zoneAt, type Cowlick, type Part, type Zone, type Zones } from './parting.ts';
 import { CUTS, GROWTH, describe } from './cuts.ts';
 import { CURL_TYPES, DRY_METHODS, IRON_SPEED, MARKS, NIGHTS, STYLES, fluff, grams, isBound, isPuff, lengthToShow, mist, sleep, type Mark, type Night, applyCream, applyGel, buildProfile, dryStep, dryingMinutes, freshHair, gelLifeHours, heatStep, ironPass, isDry, matchRest, mean, passDuration, scrunch, waterContent, takeDown, towel, wash, type DryKey, type Look, type Profile, type Size, type Style } from './hair-model.ts';
@@ -28,10 +29,12 @@ const LIGHTS: Record<string, { name: string; back: string; key: string; power: n
   studio: { name: 'Studio', back: '#f0cf9a', key: '#fff1e2', power: 2.5, sky: '#ffffff', fill: 1.2, hair: '#ffffff' },
   sun: { name: 'Bright sun', back: '#c3d5e2', key: '#fff3d6', power: 4, sky: '#dcecff', fill: 1.5, hair: '#ffffff' },
   shade: { name: 'Open shade', back: '#c9cfd2', key: '#e6eefb', power: 1.4, sky: '#eaf2ff', fill: 1.7, hair: '#dfe8f5' },
-  evening: { name: 'Warm evening', back: '#7b6555', key: '#ffcf9f', power: 2.3, sky: '#cdb4a2', fill: 1, hair: '#f2cfae' },
+  evening: { name: 'Low evening sun', back: '#7b6555', key: '#ffcf9f', power: 2.3, sky: '#cdb4a2', fill: 1, hair: '#f2cfae' },
 };
 
-const rand = seeded(7), head = await Head.load().catch((e) => { fail('The head model did not load. Check that the app’s files are complete, then reload.'); throw e; });
+const rand = seeded(7), [head, light] = await Promise.all([Head.load(), RoomLight.load()]).catch((e) => { fail('Some files did not load. Check that the app’s files are complete, then reload.'); throw e; });
+/** Rooms where skin and shirts use measured light. Brightness and wall shade are chosen by eye; walls are grey so they do not sway how colours look. */
+const ROOM_LOOK: Record<Room, { name: string; key: number; fill: number; wall: number; hair: number }> = { window: { name: 'Morning window', key: 2.4, fill: 1.25, wall: 0.62, hair: 1 }, tubes: { name: 'Office tubes', key: 1.7, fill: 1.75, wall: 0.55, hair: 0.97 }, lamp: { name: 'Warm lamp', key: 2.2, fill: 0.85, wall: 0.24, hair: 0.9 } };
 const locks = new Locks(head, head.scatter(680, 0.05, rand), rand);
 const strands = new Strands(head, locks, head.sprinkle(23000, rand), head.sprinkle(1150, rand), rand);
 const brows = new FaceHair(), pivot = new THREE.Group();
@@ -142,15 +145,29 @@ function say(what: string, share?: number, seconds = 2.6) {
   if (share === undefined) quiet = window.setTimeout(() => { el.hidden = true; }, seconds * 1000);
 }
 const log = (what: string, minutes = 0) => { clock += minutes; queueMicrotask(() => { $('total').textContent = clock ? `Drying and waiting so far: about ${time(clock)}. Washing, detangling and styling take extra.` : ''; }); const li = document.createElement('li'); li.textContent = minutes ? `${what}, about ${time(minutes)}` : what; const box = $('log'); box.append(li); box.scrollTop = box.scrollHeight; say(what); }; // scroll only this list: scrollIntoView would drag the whole panel down with it
-/** The Monk tones are flat paint colours, which look grey once lit. Give those ten the red of living skin at the same brightness. Ratios chosen by eye. */
+/** The Monk tones are flat paint colours, which look grey once lit. Give those ten the red of living skin at the same brightness. Ratios chosen by eye: real faces match the result for tones 6 to 10, and none is close to tones 1 to 5. */
 function living(hex: string): THREE.Color {
   const c = new THREE.Color(hex); if (!SKINS.includes(hex)) return c; const light = (k: THREE.Color) => 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b, was = light(c), t = THREE.MathUtils.smoothstep(c.r, 0.05, 0.85);
   c.g = Math.min(c.g, c.r / (2.15 - 0.78 * t)); c.b = Math.min(c.b, c.g / (1.6 - 0.12 * t)); const deep = 1 + 1.1 * (1 - THREE.MathUtils.smoothstep(c.r, 0.02, 0.13)); // the grey sheen on skin hides the brown in the deepest tones
   return c.multiplyScalar(Math.min(1.25, was / light(c), 0.92 / c.r) * deep);
 }
-function colours() { const c = new THREE.Color($('hair').value); strands.mesh.material.uniforms.uColor.value.copy(c); head.setHairTone(c); brows.setTone(c); head.skin.color.copy(living($('skin').value));
-  const u = strands.mesh.material.uniforms, l = LIGHTS[$<HTMLSelectElement>('light').value] ?? LIGHTS.studio; u.uColor2.value.set($('hair2').value); u.uPattern.value = num('pattern'); u.uGrey.value = num('grey') / 100; u.uLight.value.set(l.hair);
-  (scene.background as THREE.Color).set(l.back); key.color.set(l.key); key.intensity = l.power; sky.color.set(l.sky); sky.intensity = l.fill; $('hair2-row').hidden = num('pattern') === 0; save(); }
+/** Where the room slider stands, or null under one of the outdoor and studio lights. */
+const roomAt = () => ((ROOMS as readonly string[]).includes($('light').value) ? num('room') : null);
+/** Paint skin, shirts and lights. In a room, colours are worked out for that light and then divided by the light's own tint, because the 3D light adds the tint back. */
+function lightUp(at: number | null, one?: 'a' | 'b') {
+  const w = at === null ? [1, 1, 1] : light.white(at), put = (c: THREE.Color, v: ArrayLike<number>) => c.setRGB(v[0] / w[0], v[1] / w[1], v[2] / w[2], THREE.LinearSRGBColorSpace);
+  const hex = $('skin').value, own = living(hex).toArray() as RGB, measured = light.skin(SKINS.indexOf(hex), at ?? 0), cloth = (h: string) => (at === null ? toLinear(h) : light.fabric(h, at));
+  put(head.skin.color, measured ?? (at === null ? own : light.anySkin(own, at)));
+  const worn = one ?? $('wearing').value, A = cloth($('shirt').value), B = cloth($('shirt2').value); put(head.shirt.a.value, worn === 'b' ? B : A); put(head.shirt.b.value, B); head.shirt.split.value = worn === 'both' ? 1 : 0;
+  const back = scene.background as THREE.Color, hair = strands.mesh.material.uniforms.uLight.value as THREE.Color;
+  if (at === null) { const l = LIGHTS[$('light').value] ?? LIGHTS.studio; hair.set(l.hair); back.set(l.back); key.color.set(l.key); key.intensity = l.power; sky.color.set(l.sky); sky.intensity = l.fill; rim.color.set('#dfe7f5'); return; }
+  const i = Math.min(1, Math.floor(at)), [p, q] = [ROOM_LOOK[ROOMS[i]], ROOM_LOOK[ROOMS[i + 1]]], mix = (k: 'key' | 'fill' | 'wall' | 'hair') => p[k] + (q[k] - p[k]) * (at - i);
+  const tint = (c: THREE.Color, k = 1) => c.setRGB(w[0] * k, w[1] * k, w[2] * k, THREE.LinearSRGBColorSpace); tint(key.color); tint(sky.color); tint(rim.color); tint(hair, mix('hair')); tint(back, mix('wall')); key.intensity = mix('key'); sky.intensity = mix('fill');
+}
+function colours() { const c = new THREE.Color($('hair').value); strands.mesh.material.uniforms.uColor.value.copy(c); head.setHairTone(c); brows.setTone(c);
+  const u = strands.mesh.material.uniforms, at = roomAt(); u.uColor2.value.set($('hair2').value); u.uPattern.value = num('pattern'); u.uGrey.value = num('grey') / 100; lightUp(at);
+  $('o-room').textContent = at === null ? 'move to use' : Number.isInteger(at) ? ROOM_LOOK[ROOMS[at]].name : `between ${ROOM_LOOK[ROOMS[Math.floor(at)]].name.toLowerCase()} and ${ROOM_LOOK[ROOMS[Math.floor(at) + 1]].name.toLowerCase()}`;
+  $('hair2-row').hidden = num('pattern') === 0; $('shirt-note').hidden = at === null; save(); }
 /** Hair is laid out pointing away from the head, so let it fall before it is seen. Stops early on slow devices, where the rest plays out on screen. */
 function settle() { locks.reset(); const t = performance.now(); for (let i = 0; i < 90 && performance.now() - t < 400; i++) locks.step(1 / 60); }
 function restyle() {
@@ -200,7 +217,9 @@ for (const id of ['length', 'density', 'clump', 'rh', 'hours', 'wind', 'iron', '
 $('style').onchange = () => wear($<HTMLSelectElement>('style').value as Style); $('size').onchange = restyle;
 $('photo').onchange = () => { const f = $('photo').files?.[0], img = $('ref').querySelector('img')!; if (!f) return; URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(f); $('ref').hidden = false; };
 $('unref').onclick = () => { $('ref').hidden = true; $('photo').value = ''; };
-for (const id of ['hair', 'skin', 'hair2', 'pattern', 'grey', 'light']) $(id).oninput = () => { colours(); refresh(); };
+for (const id of ['hair', 'skin', 'hair2', 'pattern', 'grey', 'shirt', 'shirt2', 'wearing']) $(id).oninput = () => { colours(); refresh(); };
+$('light').oninput = () => { const i = (ROOMS as readonly string[]).indexOf($('light').value); if (i >= 0) $('room').value = String(i); colours(); refresh(); };
+$('room').oninput = () => { $('light').value = ROOMS[Math.round(num('room'))]; colours(); refresh(); };
 for (const id of ['part', 'cowlick', 'nape', 'burns', 'edges', 'crown']) $(id).onchange = restyle;
 $('shape').onchange = reshape; $('amount').onchange = reshape;
 
@@ -252,7 +271,7 @@ for (const k of ZONE_KEYS) {
   $(`z-${k}`).onpointerdown = remember; $(`z-${k}`).oninput = () => { zones[k] = num(`z-${k}`) / 100; refresh(); };
 }
 for (const [v, c] of Object.entries(CUTS)) $('cut').append(new Option(c.name, v));
-for (const [v, n] of Object.entries(NIGHTS)) $('night').append(new Option(n.name, v)); for (const [v, l] of Object.entries(LIGHTS)) $('light').append(new Option(l.name, v)); for (const [v, m] of Object.entries(MARKS)) $('goal').append(new Option(`${m[0]} length`, v)); $<HTMLSelectElement>('goal').value = 'shoulder';
+for (const [v, n] of Object.entries(NIGHTS)) $('night').append(new Option(n.name, v)); for (const [v, l] of [...Object.entries(LIGHTS), ...Object.entries(ROOM_LOOK)]) $('light').append(new Option(l.name, v)); for (const [v, m] of Object.entries(MARKS)) $('goal').append(new Option(`${m[0]} length`, v)); $<HTMLSelectElement>('goal').value = 'shoulder';
 for (const [v, g] of Object.entries(GROWTH)) $('rate').append(new Option(g.name, v));
 showZones();
 let before = snapshot(); $('cut').onpointerdown = () => { before = snapshot(); };
@@ -284,7 +303,7 @@ $('round').onclick = () => { remember(); void trimToBall(); };
 function draw() { pivot.updateMatrixWorld(); strands.mesh.material.uniforms.uCam.value.copy(pivot.worldToLocal(camera.position.clone())); renderer.render(scene, camera); }
 /** A square picture from the current angle, always framed the same way so pictures can be compared. */
 function photo(size: number, pose: Partial<Pose> = {}): string { const src = renderer.domElement, c = document.createElement('canvas'), side = Math.min(src.width, src.height), was = view.pose;
-  view.set({ ...HOME, yaw: was.yaw, pitch: was.pitch, dist: 96 / Math.min(1, camera.aspect), ...pose }); const ring = ballRing.visible; ballRing.visible = false; draw(); ballRing.visible = ring; view.set(was); c.width = c.height = size; c.getContext('2d')!.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, size, size); return c.toDataURL('image/jpeg', 0.86); }
+  view.set({ ...HOME, yaw: was.yaw, pitch: was.pitch, ...pose, dist: (pose.dist ?? 96) / Math.min(1, camera.aspect) }); const ring = ballRing.visible; ballRing.visible = false; draw(); ballRing.visible = ring; view.set(was); c.width = c.height = size; c.getContext('2d')!.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, size, size); return c.toDataURL('image/jpeg', 0.86); }
 $('save').onclick = () => {
   const s = snapshot(), b = document.createElement('button'), img = new Image(); img.src = photo(180); img.alt = ''; const grownFor = num('months') ? `, +${num('months')} months` : '';
   b.append(img, `${CUTS[$('cut').value].name}${grownFor}: ${$('shape-name').querySelector('strong')!.textContent}`);
@@ -293,7 +312,7 @@ $('save').onclick = () => {
 
 // ---- Timeline: the same cut every six months, settled and photographed from the current angle ----
 $('timeline').onclick = async () => {
-  const was = $('months').value, box = $('strip').querySelector('div')!, button = $<HTMLButtonElement>('timeline'); button.disabled = true; box.replaceChildren(); $('strip').hidden = false;
+  const was = $('months').value, box = $('strip').querySelector('div')!, button = $<HTMLButtonElement>('timeline'); button.disabled = true; box.className = ''; box.replaceChildren(); $('strip').hidden = false;
   for (const m of [0, 6, 12, 18, 24]) {
     $('months').value = String(m); refresh(); locks.reset(); for (let i = 0; i < 180; i++) { locks.step(1 / 60); if (i % 20 === 19) await pause(0); } strands.upload(); shadeSkin();
     const fig = document.createElement('figure'), img = new Image(), b = document.createElement('b'), d = worn === 'loose' ? describe(locks.outline()).name : STYLES[worn].name; img.src = photo(150); img.alt = `${m} months: ${d}`; b.textContent = m ? `${m} months` : 'Now'; fig.append(img, b, d); box.append(fig);
@@ -301,6 +320,12 @@ $('timeline').onclick = async () => {
   $('months').value = was; refresh(); locks.reset(); button.disabled = false;
 };
 $('unstrip').onclick = () => { $('strip').hidden = true; };
+// ---- Shirts: both of them in all three rooms, as stills ----
+$('rooms').onclick = () => {
+  const box = $('strip').querySelector('div')!; box.replaceChildren(); box.className = 'rooms'; $('strip').hidden = false;
+  for (const one of ['a', 'b'] as const) ROOMS.forEach((r, at) => { lightUp(at, one); const fig = document.createElement('figure'), img = new Image(), b = document.createElement('b'), name = `Shirt ${one.toUpperCase()}`; img.src = photo(260, { dist: 78, y: -8 }); img.alt = `${name}, ${ROOM_LOOK[r].name.toLowerCase()}`; b.textContent = name; fig.append(img, b, ROOM_LOOK[r].name); box.append(fig); });
+  lightUp(roomAt());
+};
 $('picture').onclick = () => { draw(); const a = document.createElement('a'); a.download = 'curl-lab.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); };
 
 // ---- Tabs, views and memory ----
@@ -321,8 +346,8 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-pick]')) {
     for (const { b, v } of all) { b.setAttribute('aria-pressed', String(v === s.value)); b.disabled = s.disabled; if (kind) b.querySelector('img')!.src = `pics/${kind}-${type.name[0]}-${v}.webp`; }
   });
 }
-for (const [box, id, list] of [['skins', 'skin', SKINS.map((c, i) => [c, `Monk skin tone ${i + 1}`])], ['hairs', 'hair', HAIRS_NAMED]] as [string, string, [string, string][]][]) {
-  const all = list.map(([c, name]) => { const b = document.createElement('button'); b.style.setProperty('--c', c); b.title = name; b.setAttribute('aria-label', name); b.onclick = () => { $(id).value = c; $(id).dispatchEvent(new Event('input')); }; $(box).append(b); return { b, c }; });
+for (const [box, id, list] of [['skins', 'skin', SKINS.map((c, i) => [c, `Skin tone ${i + 1} of 10`])], ['hairs', 'hair', HAIRS_NAMED], ['shirts', 'shirt', SHIRTS], ['shirts2', 'shirt2', SHIRTS]] as [string, string, [string, string][]][]) {
+  const all = list.map(([c, name]) => { const b = document.createElement('button'); b.style.setProperty('--c', id === 'skin' ? toHex(light.skin(SKINS.indexOf(c), 0) ?? toLinear(c)) : c); b.title = name; b.setAttribute('aria-label', name); b.onclick = () => { $(id).value = c; $(id).dispatchEvent(new Event('input')); }; $(box).append(b); return { b, c }; });
   let key = ''; picks.push(() => { if (key === $(id).value) return; key = $(id).value; for (const { b, c } of all) b.setAttribute('aria-pressed', String(c === key)); });
 }
 
@@ -464,4 +489,4 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (import.meta.env.DEV) Object.assign(window, { lab: { camera, view, photo, draw, start, LOOKS, CUTS, STYLES, shadeSkin, pause, locks, strands, refresh, describe, lengths, setLength, dry, wear, setMix: (m: typeof mix) => { mix = m; refresh(); }, get state() { return state; }, get profile() { return profile; } } });
+if (import.meta.env.DEV) Object.assign(window, { lab: { light, lightUp, living, head, camera, view, photo, draw, start, LOOKS, CUTS, STYLES, shadeSkin, pause, locks, strands, refresh, describe, lengths, setLength, dry, wear, setMix: (m: typeof mix) => { mix = m; refresh(); }, get state() { return state; }, get profile() { return profile; } } });

@@ -45,12 +45,17 @@ Then open http://localhost:5188. Your settings and any photo stay on your device
 |---|---|
 | Hair | Curl type, length, thickness, hairline, thinning, mixed patterns, matching your own hair |
 | Cut | Ready-made cuts, length by area, round trim, saved looks |
-| Style | Puffs, braids, twists, locs, knots, extensions, colour, light |
+| Style | Puffs, braids, twists, locs, knots, extensions, colour, shirts, room light |
 | Routine | Wash, products, drying, sleep, heat |
 | Grow | Growth timeline and how long until a goal length |
 | Sources | Where every number comes from, and which are guesses |
 
 New here? **Start from a look** gives you eight ready-made heads to change.
+
+## See your skin and shirts in any light
+In the **Style** tab, slide from a morning window to office tubes to a warm lamp. Wear two shirts half and half, or compare both in all three rooms.
+
+The five deeper skin tones follow real measured faces. The five lighter ones are chosen by eye, because no measured face was close. Data is thinnest for the very deepest tone, and its African group is 147 people, all measured in the UK. Shirt colours are estimates.
 
 ## Move the view
 The bar under the head has every tool. Click a side, edge or corner of the cube to jump to that view, or drag the cube to turn.
@@ -71,7 +76,7 @@ The bar under the head has every tool. Click a side, edge or corner of the cube 
 Results are a guide, not medical advice. **No flat-iron temperature is shown to be safe.**
 
 ## For developers
-Every change to `main` is tested and then published to the site. `npm test` runs the checks, `npm run build` makes a version to host, and `npm run head` rebuilds the head model. `src/hair-model.ts` holds the hair science, `src/locks.ts` the physics, `src/strands.ts` the drawing and `src/view.ts` the camera. If hair changes how it looks, remake the small pictures with `node scripts/pictures.mjs`.
+Every change to `main` is tested and then published to the site. `npm test` runs the checks, `npm run build` makes a version to host, and `npm run head` rebuilds the head model. `src/hair-model.ts` holds the hair science, `src/locks.ts` the physics, `src/strands.ts` the drawing, `src/view.ts` the camera and `src/light.ts` skin and shirts in each light. `scripts/build-light.py` remakes `public/light.json`. If hair changes how it looks, remake the small pictures with `node scripts/pictures.mjs`.
 
 ## Credits and licence
 Made by [wutdrago](https://github.com/wutdrago). [CREDITS.md](CREDITS.md) lists every paper and project behind it.

@@ -37,7 +37,7 @@
   <figure id="ref" hidden><img alt="Your reference photo"><button id="unref">Remove photo</button></figure>
   <div id="ring" hidden></div>
   <div id="foot">
-    <section id="strip" hidden aria-label="Growth timeline"><div></div><button id="unstrip">Close timeline</button></section>
+    <section id="strip" hidden aria-label="Pictures to compare"><div></div><button id="unstrip">Close</button></section>
     <div id="legend" hidden><span id="leg0"></span><i></i><span id="leg1"></span></div>
     <div id="now" role="status" hidden><span></span><i><b></b></i></div>
     <div id="tool-options" hidden><p id="tool-help"></p><div id="hair-options"><label id="reach-row">Reach <input id="reach" type="range" min="0.8" max="5" step="0.1" value="2.2"></label><label id="mirror-row"><input id="mirror" type="checkbox" checked> Both sides</label><label id="keep-row"><input id="keep" type="checkbox"> Stays where I put it</label><button id="fall">Let it fall</button><button id="undo-here" disabled><svg><use href="#i-undo"/></svg>Undo</button></div></div>
@@ -58,7 +58,7 @@
     <div id="types" role="group" aria-label="Curl type"></div>
     <p class="hint">Not sure? Pick the closest one. You can mix patterns further down.</p>
     <label>Length when pulled straight <output id="o-length"></output><input id="length" type="range" min="0.5" max="80" step="0.5" value="28"></label>
-    <div class="field"><span>Skin tone</span><label class="own">Custom <input id="skin" type="color" value="#8a5a3e"></label><div id="skins" class="swatches" role="group" aria-label="Skin tone"></div></div>
+    <div class="field"><span>Skin tone</span><label class="own">Custom <input id="skin" type="color" value="#8a5a3e"></label><div id="skins" class="swatches" role="group" aria-label="Skin tone"></div><p class="hint full">The five deeper tones match real measured faces. No measured face was close to the five lighter ones, so they are chosen by eye.</p></div>
     <div class="field"><span>Hair colour</span><label class="own">Custom <input id="hair" type="color" value="#2b1a13"></label><div id="hairs" class="swatches" role="group" aria-label="Hair colour"></div></div>
     <div class="field" data-pick="thick"><span>Each strand is</span><select id="thick"><option value="50">Fine</option><option value="64" selected>Medium</option><option value="80">Coarse</option></select></div>
     <label>Density <output id="o-density"></output><input id="density" type="range" min="30" max="100" value="100"></label>
@@ -97,6 +97,13 @@
     <div class="field" data-pick="pattern"><span>Second colour</span><select id="pattern"><option value="0">None</option><option value="1">Ends</option><option value="2">Highlights</option><option value="3">Under layer</option></select></div>
     <label id="hair2-row">Shade <input id="hair2" type="color" value="#a5622a"></label>
     <label>Grey <output id="o-grey"></output><input id="grey" type="range" min="0" max="100" value="0"></label>
+    <h2>Clothes and light</h2>
+    <label>Room light <output id="o-room"></output><input id="room" type="range" min="0" max="2" step="0.05" value="0"><span class="ends"><span>Morning window</span><span>Office tubes</span><span>Warm lamp</span></span></label>
+    <div class="field"><span>Shirt A <em>est.</em></span><label class="own">Custom <input id="shirt" type="color" value="#5c6263"></label><div id="shirts" class="swatches" role="group" aria-label="Shirt A colour"></div></div>
+    <div class="field"><span>Shirt B <em>est.</em></span><label class="own">Custom <input id="shirt2" type="color" value="#b3202c"></label><div id="shirts2" class="swatches" role="group" aria-label="Shirt B colour"></div></div>
+    <div class="field" data-pick="wearing"><span>Wearing</span><select id="wearing"><option value="a">Shirt A</option><option value="b">Shirt B</option><option value="both">Half and half</option></select></div>
+    <button id="rooms">Compare both shirts in all 3 rooms</button>
+    <p id="shirt-note" class="hint">Real shirts can surprise you. Two that match in the shop can clash outside, and a screen colour cannot show that.</p>
     <h2>Set the scene</h2>
     <label>Light <select id="light"></select></label>
     <label>Wind <output id="o-wind"></output><input id="wind" type="range" min="0" max="100" value="0"></label>
@@ -142,7 +149,7 @@
     <h2>How sure is this?</h2>
     <p>Hair research has mostly tested straight and wavy hair. Where nothing usable exists for curly and coily hair, this app uses estimates and marks them <em>est.</em> Treat results as a guide, not a promise about your hair.</p><dl></dl>
     <h2>Credits</h2>
-    <p>Made by <a href="https://github.com/wutdrago" target="_blank" rel="noopener">wutdrago</a>, with help from Curly-Cue, MakeHuman, three.js, the Monk Skin Tone scale, Nunito and Lucide. <a href="https://github.com/wutdrago/curl-lab/blob/main/CREDITS.md" target="_blank" rel="noopener">See every paper and project</a>.</p>
+    <p>Made by <a href="https://github.com/wutdrago" target="_blank" rel="noopener">wutdrago</a>, with help from Curly-Cue, MakeHuman, three.js, the Monk Skin Tone scale, Spectral.js, Nunito and Lucide. <a href="https://github.com/wutdrago/curl-lab/blob/main/CREDITS.md" target="_blank" rel="noopener">See every paper and project</a>.</p>
     <p id="engine" class="hint"></p>
   </section>
   <button class="phone link" data-press="sources">Where do these numbers come from?</button>

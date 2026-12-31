@@ -1,10 +1,11 @@
 // Remakes the small pictures in public/pics. Run it with the dev server on, then paste the printed line into the app's browser console. Takes about two minutes.
 import http from 'node:http'; import fs from 'node:fs'; const PORT = 5199, dir = new URL('../public/pics/', import.meta.url);
-async function make(port) {
+async function make(port, only) {
   const { lab } = window, small = Object.assign(document.createElement('canvas'), { width: 264, height: 264 }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const P = { yaw: 0.5, pitch: 0.07, dist: 84, y: -6 }, poses = { puff: { ...P, yaw: 0.95, dist: 96, y: -3 }, low: { ...P, yaw: 0.95 } };
   const snap = async (name, look) => {
-    lab.LOOKS.tmp = look; lab.start('tmp'); delete lab.LOOKS.tmp; if (lab.CUTS[look.cut].ball && look.type >= '3C') await wait(6200);
+    if (only && !only.includes(name)) return;
+    lab.LOOKS.tmp = look; lab.start('tmp'); delete lab.LOOKS.tmp; if (lab.CUTS[look.cut].ball && look.type >= '3C') { const t = performance.now(); while (performance.now() - t < 6500) { for (let i = 0; i < 6; i++) lab.locks.step(1 / 60); await wait(0); } } // keep hair falling while it is trimmed, even in a slow tab
     for (let i = 0; i < 130; i++) { lab.locks.step(1 / 60); if (i % 40 === 39) await wait(0); }
     lab.strands.upload(); lab.shadeSkin(); const img = new Image(); img.src = lab.photo(700, poses[look.style] ?? P); await img.decode();
     const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, 264, 264); const blob = await new Promise((r) => small.toBlob(r, 'image/webp', 0.84));

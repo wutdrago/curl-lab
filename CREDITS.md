@@ -11,9 +11,11 @@ Curl Lab is made by [wutdrago](https://github.com/wutdrago). It stands on the wo
 | [Curly-Cue](https://www.cs.yale.edu/homes/wu-haomiao/publication/curlyCue.html) | Haomiao Wu, Alvin Shi, A.M. Darke, Theodore Kim | How strands are built around each curl. Adapted from its `wispify.py` in `src/strands.ts` | MIT, [notice below](#curly-cue-licence) |
 | [MakeHuman](https://github.com/makehumancommunity/makehuman) | MakeHuman community | The head, head shapes and eyelash guides, in `public/head.json`. No MakeHuman program code is used | CC0 1.0 |
 | [three.js](https://github.com/mrdoob/three.js) | mrdoob and contributors | 3D drawing | MIT |
-| [Monk Skin Tone scale](https://skintone.google) | Dr Ellis Monk, with Google | The ten skin tone swatches. The app warms the colours when it lights the face | CC BY 4.0 |
+| [Monk Skin Tone scale](https://skintone.google) | Dr Ellis Monk, with Google | The idea and order of the ten skin tones. Tones 6 to 10 are drawn from measured skin, 1 to 5 by eye | CC BY 4.0 |
 | [Nunito](https://github.com/googlefonts/nunito) | The Nunito Project Authors, packaged by Fontsource | The typeface | SIL OFL 1.1 |
 | [Lucide](https://github.com/lucide-icons/lucide) | Lucide contributors | Several toolbar icons are based on its shapes | ISC |
+| [Spectral.js](https://github.com/rvanwijnen/spectral.js) | Ronald van Wijnen | Estimating a full colour curve for a shirt | MIT |
+| [Colour](https://github.com/colour-science/colour) | Colour Developers | Light spectra and colour maths, used once to make `public/light.json` | BSD 3-Clause |
 | [Vite](https://github.com/vitejs/vite), [TypeScript](https://github.com/microsoft/TypeScript) | Their contributors | Building the app | MIT, Apache 2.0 |
 
 The 2A to 4C names come from Andre Walker's hair typing system, as later extended by the natural hair community.
@@ -49,6 +51,11 @@ The 2A to 4C names come from Andre Walker's hair typing system, as later extende
 - Leerunyakul K, Suchonwanit P (2020). Asian Hair: A Review of Structures, Properties, and Distinctive Disorders. *Clinical, Cosmetic and Investigational Dermatology* 13, 309-318. [doi:10.2147/CCID.S247390](https://doi.org/10.2147/CCID.S247390). **Growth speed.**
 - Essel EA, Ahenkorah J, Blay RM, Adjenti SK, Adutwum-Ofosu KK, Hottor BA, Addai FK (2019). Microscopic Characteristics Of Scalp Hair Subjected To Cultural Styling Methods In Ghanaian African Females. *Clinical, Cosmetic and Investigational Dermatology* 12, 843-850. [doi:10.2147/CCID.S225627](https://doi.org/10.2147/CCID.S225627). **Strand thickness.**
 - Birnbaum MR, McLellan BN, Shapiro J, Ye K, Reid SD (2018). Evaluation of Hair Density in Different Ethnicities in a Healthy American Population Using Quantitative Trichoscopic Analysis. *Skin Appendage Disorders* 4(4), 304-307. [doi:10.1159/000485522](https://doi.org/10.1159/000485522). **Number of hairs.**
+
+### Skin and light
+- Lu Y et al. (2025). The International Skin Spectra Archive (ISSA): a multicultural human skin phenotype and colour spectra collection. *Scientific Data* 12, 487. [doi:10.1038/s41597-025-04857-5](https://doi.org/10.1038/s41597-025-04857-5). [Data](https://doi.org/10.6084/m9.figshare.28228571.v4). **Skin tones 6 to 10, each averaged from seven people's face measurements.** The paper is CC BY 4.0. The data page lists no licence, so the archive itself is not included here.
+- International Commission on Illumination (CIE). Standard lights D65, FL11 and A, through the Colour library. **Morning window, office tubes and warm lamp.** The way eyes adjust follows the CIECAM16 colour model.
+- Kim T, Rushmeier H, Dorsey J, Nowrouzezahrai D, Syed R, Jarosz W, Darke AM (2021). Countering Racial Bias in Computer Graphics Research. [arXiv:2103.15163](https://arxiv.org/abs/2103.15163). **Why the deepest tones are checked first.** No number comes from it.
 
 ### Hair care advice
 - American Academy of Dermatology. [Hairstyles that pull can lead to hair loss](https://www.aad.org/public/diseases/hair-loss/causes/hairstyles). **How long to wear braids.**

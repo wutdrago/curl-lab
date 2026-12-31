@@ -2,9 +2,11 @@
 import type { Style, Size } from './hair-model.ts';
 import type { Part } from './parting.ts';
 
-/** The ten Monk Skin Tone colours by Dr Ellis Monk with Google, CC BY 4.0. */
+/** The ten Monk Skin Tone colours by Dr Ellis Monk with Google, CC BY 4.0. They name the ten tones; living() and light.json decide what is drawn. */
 export const SKINS = ['#f6ede4', '#f3e7db', '#f7ead0', '#eadaba', '#d7bd96', '#a07e56', '#825c43', '#604134', '#3a312a', '#292420'];
 export const HAIRS_NAMED: [string, string][] = [['#15100e', 'Black'], ['#2b1a13', 'Darkest brown'], ['#4a2c1b', 'Brown'], ['#7a4a28', 'Light brown'], ['#7c2f17', 'Auburn'], ['#b9854a', 'Blonde'], ['#7b1f3a', 'Burgundy']];
+
+export const SHIRTS: [string, string][] = [['#5c6263', 'Slate'], ['#f4f1ec', 'White'], ['#1c1b20', 'Black'], ['#1f3f7a', 'Navy'], ['#b3202c', 'Red'], ['#e8b42c', 'Mustard'], ['#2f6b4a', 'Green'], ['#6d3b7d', 'Purple'], ['#e39aa6', 'Pink'], ['#c46a35', 'Rust']];
 
 export interface Start { name: string; type: string; cut: string; style: Style; skin: number; hair: number; part: Part; length?: number; size?: Size; added?: number }
 export const LOOKS: Record<string, Start> = {
